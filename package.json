@@ -1,0 +1,18 @@
+{
+  "name": "super-devox",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.16.0"
+  },
+  "scripts": {
+    "install:codex": "node scripts/install.ts",
+    "update:codex": "node scripts/install.ts --update",
+    "test": "node --test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2"
+  }
+}
