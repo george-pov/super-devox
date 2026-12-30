@@ -1,8 +1,7 @@
 # Super Devox
 
 This repository maintains the [Super Devox skill](skills/super-devox/SKILL.md)
-and its [QA](.codex/agents/qa_engineer.toml) and
-[backend](.codex/agents/backend_developer.toml) specialists. Keep the team
+and its [nine specialists](.codex/agents/). Keep the team
 workflow in the skill and project-specific commands here. Changes to this
 checkout reach the personal installation when the installer runs.
 

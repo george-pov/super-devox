@@ -1,9 +1,10 @@
 # Super Devox
 
-Use `$super-devox` in a local Codex project to coordinate independent QA,
-backend changes and verification. The current conversation acts as Engineering
-Manager. [The skill](skills/super-devox/SKILL.md) defines the workflow.
-The active project provides its own requirements, coding conventions and test commands.
+Use `$super-devox` in a local Codex project to coordinate a [ten-role
+team](#team-design). The current conversation acts as Engineering Manager.
+[The skill](skills/super-devox/SKILL.md) selects the specialists the task
+needs and keeps final verification with the manager. The active project
+provides its requirements, coding conventions and test commands.
 
 ## Install for your user account
 
@@ -26,26 +27,32 @@ For a read-only assessment, request verification only.
 > $super-devox Verify only that the restock flag works at and below the
 > threshold. Report the evidence.
 
+For an independent code review, specify the changes to inspect.
+
+> $super-devox Review the current diff against the restock rule. Report
+> regressions and gaps in the tests. Leave files unchanged.
+
 The installer copies these files for the current user.
 
 | Source | Destination |
 | --- | --- |
 | [Manager workflow](skills/super-devox/SKILL.md) and [invocation policy](skills/super-devox/agents/openai.yaml) | `~/.agents/skills/super-devox/` |
-| [QA Engineer](.codex/agents/qa_engineer.toml) | `~/.codex/agents/qa_engineer.toml` |
-| [Backend Developer](.codex/agents/backend_developer.toml) | `~/.codex/agents/backend_developer.toml` |
+| The nine specialist TOML files linked in [Team design](#team-design) | `~/.codex/agents/` with the same filenames |
 
-If `CODEX_HOME` is set, the specialists go in its `agents` directory. Both
-roles are available across local projects. The skill requires explicit
-invocation. The installer leaves personal settings and target repositories
+If `CODEX_HOME` is set, the specialists go in its `agents` directory.
+They are available across local projects. The skill requires explicit
+invocation. The installer leaves Codex settings and target repositories
 untouched.
 
 ### Update or remove
 
-The installer skips identical files and stops before copying if a destination
-file differs. After reviewing any local edits, run
-`npm run update:codex` to replace the four installed files with the
-versions from this checkout. To uninstall, remove only the files listed above
-from the destination folders.
+Run `npm run install:codex` first, including when upgrading from the
+two-specialist version. It skips identical files. If any files differ, it
+lists every replacement and stops before copying. Review local edits and
+back up any personal agents with the same names as the new specialists.
+Run `npm run update:codex` to replace those files and add missing ones.
+Open a new Codex thread to use the updated team. To uninstall, remove only
+the files listed above from the destination folders.
 
 ## Try the order example
 
@@ -88,18 +95,31 @@ The [order tests](examples/orders/order.test.ts) check the limit at 9, 10 and
 ## Team design
 
 The design is inspired by [Ben Angel's article in Entrepreneur](https://www.entrepreneur.com/building-a-business/how-to-turn-chatgpt-into-a-10-person-growth-team-for-your-one-person-business-manager-included-2).
-The MVP implements the manager, QA engineer and backend developer. The
-remaining specialist roles describe possible future work.
+Only the manager delegates. For example, a UI fix can involve QA, Frontend
+Developer and Code Reviewer. A change to access permissions also calls for
+Security Engineer review. The manager can sequence assignments within the
+project's concurrency limit.
 
 | Role | Responsibility |
 | --- | --- |
-| Engineering Manager | Own the request, agree on acceptance criteria, delegate work, integrate changes and verify each criterion directly. |
-| Business Analyst | Trace requirements to their sources, identify ambiguities and write observable acceptance criteria. |
-| Software Architect | Define interfaces and technical constraints. Explain consequential design decisions and tradeoffs. |
-| Backend Developer | Implement APIs, domain rules and persistence. Test changes at the affected boundaries. |
-| Frontend Developer | Implement UI and interactions. Check user-visible behavior, including error states. |
-| QA Engineer | Derive independent test cases from requirements and run automated and integration tests. |
-| Code Reviewer | Inspect the change for defects, readability and maintainability. Identify concrete failure cases. |
-| Security Engineer | Review trust boundaries, permissions, data handling and applicable compliance requirements. |
-| DevOps Engineer | Own reproducible builds, delivery pipelines, deployments and checks of the deployed result. |
-| AI Agent Engineer | Improve instructions and coordination. Turn observed agent failures into regression tests. |
+| [Engineering Manager](skills/super-devox/SKILL.md) | Own the request, agree on acceptance criteria, delegate work, integrate changes and verify each criterion directly. |
+| [Business Analyst](.codex/agents/business_analyst.toml) | Trace requirements to their sources, identify ambiguities and propose observable acceptance criteria. |
+| [Software Architect](.codex/agents/software_architect.toml) | Define interfaces and technical constraints. Explain consequential design decisions and tradeoffs. |
+| [Backend Developer](.codex/agents/backend_developer.toml) | Implement APIs, domain rules and persistence. Test changes at the affected boundaries. |
+| [Frontend Developer](.codex/agents/frontend_developer.toml) | Implement UI and interactions. Check user-visible behavior, including error states. |
+| [QA Engineer](.codex/agents/qa_engineer.toml) | Derive independent test cases from requirements, reproduce failures and retest the integrated change. |
+| [Code Reviewer](.codex/agents/code_reviewer.toml) | Inspect the patch for regressions, weakened tests, readability and maintainability. Report concrete findings to the manager. |
+| [Security Engineer](.codex/agents/security_engineer.toml) | Review trust boundaries, permissions, data handling and applicable compliance requirements. |
+| [DevOps Engineer](.codex/agents/devops_engineer.toml) | Own reproducible builds, delivery pipelines, authorized deployments and checks of the deployed result. |
+| [AI Agent Engineer](.codex/agents/ai_agent_engineer.toml) | Improve instructions and coordination. Turn observed agent failures into regression tests. |
+
+## Add a specialist
+
+1. Create `.codex/agents/<name>.toml` with a matching `name`, a short
+   `description` and `developer_instructions`. Define what the role can change,
+   when to involve the manager and what evidence to return.
+2. Add the role and its selection criteria to the [manager workflow](skills/super-devox/SKILL.md).
+   Link its definition in the team table above.
+3. Include its name in the [installer](scripts/install.ts) and the expected
+   roster in the [installer tests](scripts/install.test.ts). Run `node --test`
+   and `npm run typecheck` before updating the personal installation.

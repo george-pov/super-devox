@@ -7,22 +7,45 @@ const root = join(import.meta.dirname, '..');
 const codexHome = process.env.CODEX_HOME || join(homedir(), '.codex');
 const skillHome = join(homedir(), '.agents', 'skills', 'super-devox');
 
+// Only these project agents belong in a personal Super Devox installation.
+const specialists = [
+  'ai_agent_engineer',
+  'backend_developer',
+  'business_analyst',
+  'code_reviewer',
+  'devops_engineer',
+  'frontend_developer',
+  'qa_engineer',
+  'security_engineer',
+  'software_architect',
+];
+
 const files = [
   ['skills/super-devox/SKILL.md', join(skillHome, 'SKILL.md')],
   ['skills/super-devox/agents/openai.yaml', join(skillHome, 'agents/openai.yaml')],
-  ['.codex/agents/qa_engineer.toml', join(codexHome, 'agents/qa_engineer.toml')],
-  ['.codex/agents/backend_developer.toml', join(codexHome, 'agents/backend_developer.toml')],
+  ...specialists.map(name => [
+    `.codex/agents/${name}.toml`,
+    join(codexHome, 'agents', `${name}.toml`),
+  ]),
 ];
 
 try {
   const { values } = parseArgs({ options: { update: { type: 'boolean' } } });
-  // Check every destination before changing any part of an existing installation.
-  const changes = files.map(([source, destination]) =>
-    planCopy(source, destination, values.update ?? false));
+  const changes = files
+    .map(([source, destination]) => planCopy(source, destination))
+    .filter(change => change !== undefined);
+
+  // An outdated skill can otherwise hide a conflict with a personal agent.
+  const replacements = changes.filter(change => change.replacesExisting);
+  if (replacements.length && !values.update) {
+    const paths = replacements.map(change => change.destination).join('\n');
+    throw new Error(`Review these files before running npm run update:codex to replace them.\n${paths}`);
+  }
+
   for (const change of changes) {
-    if (!change) continue;
     mkdirSync(dirname(change.destination), { recursive: true });
-    writeFileSync(change.destination, change.contents, { flag: change.flag });
+    const flag = change.replacesExisting ? 'w' : 'wx';
+    writeFileSync(change.destination, change.contents, { flag });
     console.log('Installed', change.destination);
   }
   console.log('Super Devox is installed. Use $super-devox in a new Codex thread.');
@@ -31,14 +54,11 @@ try {
   process.exitCode = 1;
 }
 
-function planCopy(source: string, destination: string, update: boolean) {
+function planCopy(source: string, destination: string) {
   const contents = readFileSync(join(root, source));
   const existing = lstatSync(destination, { throwIfNoEntry: false });
-  if (!existing) return { destination, contents, flag: 'wx' };
+  if (!existing) return { destination, contents, replacesExisting: false };
   if (!existing.isFile()) throw new Error(`Expected a regular file at ${destination}`);
   if (contents.equals(readFileSync(destination))) return;
-  if (!update) {
-    throw new Error(`Existing file differs: ${destination}\nReview it before running npm run update:codex.`);
-  }
-  return { destination, contents, flag: 'w' };
+  return { destination, contents, replacesExisting: true };
 }

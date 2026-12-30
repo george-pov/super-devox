@@ -1,5 +1,5 @@
 interface:
   display_name: "Super Devox"
-  short_description: "Coordinate QA, implementation and direct verification"
+  short_description: "Coordinate specialists, QA, code review and verification"
 policy:
   allow_implicit_invocation: false
