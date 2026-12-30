@@ -1,0 +1,5 @@
+interface:
+  display_name: "Super Devox Bug Fix"
+  short_description: "Reproduce a defect, fix its cause and rerun the failing case"
+policy:
+  allow_implicit_invocation: false

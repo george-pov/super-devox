@@ -1,10 +1,10 @@
 # Super Devox
 
-Use `$super-devox` in a local Codex project to coordinate a [ten-role
+Use Super Devox in a local Codex project to coordinate a [ten-role
 team](#team-design). The current conversation acts as Engineering Manager.
-[The skill](skills/super-devox/SKILL.md) selects the specialists the task
-needs and keeps final verification with the manager. The active project
-provides its requirements, coding conventions and test commands.
+All four skills share the [manager workflow](skills/super-devox/SKILL.md).
+The manager selects the specialists the task needs and verifies the result
+using the active project's requirements, conventions and test commands.
 
 ## Install for your user account
 
@@ -15,42 +15,42 @@ It requires no npm dependencies.
 npm run install:codex
 ```
 
-Open a new Codex thread in the project you want to work on. Invoke the skill
-explicitly and describe the task. For example, in an inventory project you
-could ask for a repair.
+Open a new Codex thread in the project you want to work on. Invoke one skill
+explicitly and describe the task. Each task skill uses the same manager in
+the current conversation. There is no need to also invoke `$super-devox`.
 
-> $super-devox Fix the restock flag. An item needs restocking when its
-> quantity is at or below the configured threshold.
+## Choose a skill
 
-For a read-only assessment, request verification only.
+| Skill | Use it for | Example prompt |
+| --- | --- | --- |
+| [`$implement-feature`](skills/implement-feature/SKILL.md) | Adding or intentionally changing behavior | `$implement-feature Add a pause switch for seasonal items. Paused items should never trigger restocking. Keep the current rule for other items.` |
+| [`$fix-bug`](skills/fix-bug/SKILL.md) | Reproducing a defect and verifying the repair | `$fix-bug Some low-stock items are missing from reorders. Restock when quantity is at or below the threshold.` |
+| [`$review-changes`](skills/review-changes/SKILL.md) | Reviewing a patch without editing files | `$review-changes Review the staged restock changes for regressions and gaps in the tests.` |
+| [`$super-devox`](skills/super-devox/SKILL.md) | General coordination, planning or verification only | `$super-devox Verify only that the restock flag works at and below the threshold. Report the evidence.` |
 
-> $super-devox Verify only that the restock flag works at and below the
-> threshold. Report the evidence.
+## Installed files
 
-For an independent code review, specify the changes to inspect.
-
-> $super-devox Review the current diff against the restock rule. Report
-> regressions and gaps in the tests. Leave files unchanged.
-
-The installer copies these files for the current user.
+The installer copies these files for the current user. Keep the four skill
+directories together so their relative links to the manager resolve.
 
 | Source | Destination |
 | --- | --- |
-| [Manager workflow](skills/super-devox/SKILL.md) and [invocation policy](skills/super-devox/agents/openai.yaml) | `~/.agents/skills/super-devox/` |
+| `SKILL.md` and `agents/openai.yaml` for each [skill above](#choose-a-skill) | `~/.agents/skills/<skill-name>/` |
 | The nine specialist TOML files linked in [Team design](#team-design) | `~/.codex/agents/` with the same filenames |
 
 If `CODEX_HOME` is set, the specialists go in its `agents` directory.
-They are available across local projects. The skill requires explicit
-invocation. The installer leaves Codex settings and target repositories
-untouched.
+The skills stay under `~/.agents/skills/`. The installer leaves Codex
+settings and target repositories untouched.
 
 ### Update or remove
 
-Run `npm run install:codex` first, including when upgrading from the
-two-specialist version. It skips identical files. If any files differ, it
-lists every replacement and stops before copying. Review local edits and
-back up any personal agents with the same names as the new specialists.
+Run `npm run install:codex` first, including when upgrading from an earlier
+version. It skips identical files and adds missing ones. If any files differ,
+it lists every replacement and stops before copying. Review local edits and
+back up any personal skills or agents with matching names.
 Run `npm run update:codex` to replace those files and add missing ones.
+Both commands stop if a destination directory for a managed file is
+a symbolic link, a junction or a regular file.
 Open a new Codex thread to use the updated team. To uninstall, remove only
 the files listed above from the destination folders.
 

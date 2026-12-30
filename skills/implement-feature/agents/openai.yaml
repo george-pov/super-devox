@@ -1,0 +1,5 @@
+interface:
+  display_name: "Super Devox Feature"
+  short_description: "Deliver a feature from acceptance criteria to verified behavior"
+policy:
+  allow_implicit_invocation: false

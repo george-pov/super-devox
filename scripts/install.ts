@@ -5,9 +5,10 @@ import { parseArgs } from 'node:util';
 
 const root = join(import.meta.dirname, '..');
 const codexHome = process.env.CODEX_HOME || join(homedir(), '.codex');
-const skillHome = join(homedir(), '.agents', 'skills', 'super-devox');
+const skillHome = join(homedir(), '.agents', 'skills');
 
-// Only these project agents belong in a personal Super Devox installation.
+// Only the listed skills and specialists belong in a personal installation.
+const skills = ['super-devox', 'implement-feature', 'fix-bug', 'review-changes'];
 const specialists = [
   'ai_agent_engineer',
   'backend_developer',
@@ -21,8 +22,7 @@ const specialists = [
 ];
 
 const files = [
-  ['skills/super-devox/SKILL.md', join(skillHome, 'SKILL.md')],
-  ['skills/super-devox/agents/openai.yaml', join(skillHome, 'agents/openai.yaml')],
+  ...skills.flatMap(skillFiles),
   ...specialists.map(name => [
     `.codex/agents/${name}.toml`,
     join(codexHome, 'agents', `${name}.toml`),
@@ -48,13 +48,28 @@ try {
     writeFileSync(change.destination, change.contents, { flag });
     console.log('Installed', change.destination);
   }
-  console.log('Super Devox is installed. Use $super-devox in a new Codex thread.');
+  console.log('Super Devox is installed. Choose a skill in a new Codex thread.');
+  console.log(skills.map(name => `$${name}`).join('  '));
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;
 }
 
+function skillFiles(name: string) {
+  return ['SKILL.md', 'agents/openai.yaml'].map(file => [
+    `skills/${name}/${file}`,
+    join(skillHome, name, file),
+  ]);
+}
+
 function planCopy(source: string, destination: string) {
+  // A junction here could redirect an update into someone else's project.
+  const directory = dirname(destination);
+  const parent = lstatSync(directory, { throwIfNoEntry: false });
+  if (parent && !parent.isDirectory()) {
+    throw new Error(`Expected a directory without a link or junction at ${directory}`);
+  }
+
   const contents = readFileSync(join(root, source));
   const existing = lstatSync(destination, { throwIfNoEntry: false });
   if (!existing) return { destination, contents, replacesExisting: false };

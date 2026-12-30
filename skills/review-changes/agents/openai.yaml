@@ -1,0 +1,5 @@
+interface:
+  display_name: "Super Devox Code Review"
+  short_description: "Review a patch independently and report findings without edits"
+policy:
+  allow_implicit_invocation: false

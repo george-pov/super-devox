@@ -1,9 +1,10 @@
 # Super Devox
 
-This repository maintains the [Super Devox skill](skills/super-devox/SKILL.md)
-and its [nine specialists](.codex/agents/). Keep the team
-workflow in the skill and project-specific commands here. Changes to this
-checkout reach the personal installation when the installer runs.
+This repository maintains the [Super Devox skills](skills/) and
+[nine specialists](.codex/agents/). Keep the shared team workflow in the
+[manager skill](skills/super-devox/SKILL.md), task-specific guidance in
+each task skill and project-specific commands here. Changes to this checkout
+reach the personal installation when the installer runs.
 
 ## Local checks
 
